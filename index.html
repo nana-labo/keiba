@@ -73,7 +73,7 @@
   .histFold .explorer{margin:0;padding:13px 15px 15px;}
   .bnote{background:#fbf4e2;border:1px solid #e7d9b3;color:#7a6326;font-size:.73rem;line-height:1.5;border-radius:10px;padding:9px 12px;margin:12px 0;}
   .glossary{background:#f2f7fc;border:1px solid #dce8f2;border-radius:10px;padding:9px 12px;margin:0 0 12px;}
-  .glossary summary{cursor:pointer;font-size:.78rem;font-weight:700;color:var(--accent-deep);list-style:none;}
+  .glossary summary{cursor:pointer;font-size:.78rem;font-weight:700;color:var(--accent-deep);list-style:none;padding:12px 0;min-height:20px;}
   .glossary summary::-webkit-details-marker{display:none;}
   .glossary summary::before{content:"▸ ";}
   .glossary[open] summary::before{content:"▾ ";}
@@ -101,7 +101,10 @@
   table.dl th{color:var(--sub);font-size:.66rem;font-weight:700;}
   table.dl .rt{text-align:right;font-feature-settings:"tnum" 1;}
   table.dl .dhit{color:#0d7a4f;font-size:.68rem;font-feature-settings:"tnum" 1;}
-  .dopen{display:inline-block;margin-top:13px;color:var(--accent);text-decoration:none;font-weight:700;font-size:.8rem;}
+  /* 主動線のタップ領域は44px以上（2026-12-14 週次棚卸し）。390pxでの実測は高さ20pxで、
+     トップから各レースへ入る唯一の動線がこれ。文字の見た目の位置を動かさないよう、
+     上に足した padding と同じぶん margin-top を減らしてある（13px = 1px + 12px）。 */
+  .dopen{display:inline-block;margin-top:1px;padding:12px 4px;color:var(--accent);text-decoration:none;font-weight:700;font-size:.8rem;}
   .dopen:hover{text-decoration:underline;}
   .picker{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 11px;box-shadow:var(--shadow-1);}
   .picker h3{margin:0 0 9px;font-size:.76rem;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;}
