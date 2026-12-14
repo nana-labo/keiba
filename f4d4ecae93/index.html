@@ -809,8 +809,106 @@
   }
   @media(min-width:780px){.pickStrip .pickCard{flex-basis:234px;}}
 </style>
+<style>
+/* 振り返りタブ（スコープ: .tabHd / .tab-pane / .rv-*） */
+.tabHd{position:sticky;top:0;z-index:60;display:flex;gap:6px;padding:8px 14px;background:var(--bg-tint);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(11,24,36,.06);}
+.tabHd button{flex:1;max-width:240px;font:inherit;font-weight:700;font-size:.9rem;padding:9px 12px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:9px;cursor:pointer;transition:background .15s,color .15s;}
+.tabHd button.active{background:var(--accent);color:#fff;border-color:var(--accent-deep);box-shadow:0 2px 6px rgba(26,90,138,.3);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+/* 振り返り本文はレースごとの手書きサイドカー(review_tab.html)なので、想定外に横幅の広い
+   表が混ざると document 全体が横スクロールし、position:sticky の .tabHd だけ取り残されて
+   「見出しと本文が横にズレる」実機事故になる（2026-08-07 iPhone 報告）。
+   個々の表は下で必ず折り返す/自前でスクロールさせるが、最後の砦としてペイン自体を
+   clip し、ページ本体が横に動かないことを保証する。overflow:clip はスクロールコンテナを
+   作らないため、外側の .tabHd の sticky を壊さない。 */
+#tab-review{overflow-x:clip;}
+.rv-wrap{max-width:920px;margin:0 auto;padding:18px 14px 90px;}
+.rv-wrap h2{font-size:1.05rem;color:var(--accent-deep);border-left:5px solid var(--accent);padding-left:10px;margin:26px 0 12px;}
+.rv-wrap h3{font-size:.92rem;color:var(--accent-deep);margin:18px 0 8px;}
+.rv-lead{background:var(--accent-soft);border-radius:8px;padding:11px 13px;font-size:.86rem;color:var(--accent-deep);font-weight:600;line-height:1.6;}
+.rv-tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;}
+.rv-tbl{width:100%;border-collapse:collapse;font-size:.76rem;background:var(--card);box-shadow:0 1px 4px rgba(11,24,36,.06);}
+.rv-tbl th,.rv-tbl td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;}
+.rv-tbl th{background:var(--accent-soft);color:var(--accent-deep);font-size:.72rem;}
+.rv-tbl td.nm{text-align:left;font-weight:700;}
+.rv-tbl tr.win td{background:#fffbe9;}
+/* 一部のレースのサイドカーは .rv-tblscroll/.rv-tbl ではなく .rv-tablewrap/.rv-table と
+   書かれており、対応する規則が無いまま素の table として描画されていた（北九州記念）。
+   列数の多い結果表がそのまま viewport を超え、ページ全体を横にずらしていたため、
+   別名も同じ「自前で横スクロールする表」として扱う。 */
+.rv-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;margin:10px 0;}
+.rv-table{width:100%;border-collapse:collapse;font-size:.76rem;background:var(--card);box-shadow:0 1px 4px rgba(11,24,36,.06);}
+.rv-table th,.rv-table td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;}
+.rv-table th{background:var(--accent-soft);color:var(--accent-deep);font-size:.72rem;}
+.rv-table td.nm{text-align:left;font-weight:700;}
+.rv-table td.sm{text-align:left;}
+.rv-table tr.win td{background:#fffbe9;}
+.rv-pay{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+.rv-pay .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.76rem;}
+.rv-pay .chip b{color:var(--accent-deep);}
+.rv-diff{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.8rem;background:var(--card);border-radius:8px;overflow:hidden;}
+.rv-diff th,.rv-diff td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere;}
+.rv-diff th{background:var(--accent-soft);color:var(--accent-deep);width:min(6.5em,28%);}
+.rv-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 9px 9px 0;padding:11px 13px;margin:9px 0;}
+.rv-card .hd{font-weight:700;color:var(--accent-deep);font-size:.9rem;margin-bottom:4px;overflow:hidden;}
+.rv-card .hd .res{float:right;font-size:.8rem;color:var(--bad);font-weight:700;}
+.rv-card .hd .res.hit{color:var(--good);}
+.rv-card .mk{display:inline-block;width:1.4em;text-align:center;}
+.rv-card p{margin:5px 0;font-size:.82rem;line-height:1.6;}
+.rv-grid{display:grid;grid-template-columns:1fr;gap:9px;}
+@media(min-width:680px){.rv-grid{grid-template-columns:1fr 1fr;}}
+.rv-view{background:#faf7ec;border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:10px 13px;font-size:.82rem;}
+.rv-view .src{color:var(--accent-deep);font-weight:700;font-size:.76rem;}
+.rv-view .tag{display:inline-block;background:var(--accent-soft);color:var(--accent-deep);font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:6px;margin-left:5px;}
+.rv-view p{margin:5px 0;}
+.rv-view a{color:var(--accent);word-break:break-all;}
+/* 学びの見出し列は「自前で記録した反証を握り潰した」のような長い一文が入る。
+   以前は width:5.5em + white-space:nowrap だったため、th が折り返せず表全体が
+   viewport の 1.8 倍(375px に対し 685px)へ膨張し、ページごと横にズレていた。
+   table-layout:fixed + 折り返し可で、列幅を宣言どおりに固定する。 */
+.rv-learn{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.82rem;background:var(--card);border-radius:8px;overflow:hidden;}
+.rv-learn th,.rv-learn td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere;}
+.rv-learn th{background:var(--accent-soft);color:var(--accent-deep);width:min(13em,32%);}
+.rv-note{font-size:.74rem;color:var(--sub);margin-top:6px;}
+.rv-shots{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0;}
+@media(min-width:680px){.rv-shots{grid-template-columns:1fr 1fr;}}
+.rv-shot{margin:0;background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+.rv-shot img{display:block;width:100%;height:auto;}
+.rv-shot figcaption{padding:6px 10px;font-size:.74rem;color:var(--sub);line-height:1.5;}
+
+/* 旧語彙の別名（2026-08-26 追加）
+   北九州記念2026 だけが rv-tablewrap / rv-table / rv-head / rv-sub / rv-cap / rv-src /
+   ok / ng / t0 / t1 / lc / new という独自クラスで書かれており、定義がどこにも無かった。
+   結果 390px で12列のテーブルが横スクロールにならず、馬名が1文字ずつ縦に折り返されていた。
+   開催済みの振り返りは凍結記録なので本文は書き換えず、見た目だけをここで当て直す。
+   #tab-review へスコープして予想タブ側へ漏らさない。 */
+#tab-review .rv-head{margin-bottom:6px;}
+#tab-review .rv-head h2{margin-top:0;}
+#tab-review .rv-sub{background:var(--accent-soft);border-radius:8px;padding:11px 13px;font-size:.86rem;color:var(--accent-deep);line-height:1.6;margin:0;}
+#tab-review .rv-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;}
+#tab-review .rv-table{width:100%;border-collapse:collapse;font-size:.76rem;background:var(--card);box-shadow:0 1px 4px rgba(11,24,36,.06);}
+#tab-review .rv-table th,#tab-review .rv-table td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;}
+#tab-review .rv-table th{background:var(--accent-soft);color:var(--accent-deep);font-size:.72rem;}
+#tab-review .rv-table td.nm{text-align:left;font-weight:700;}
+#tab-review .rv-table td.ok{color:var(--good);font-weight:700;}
+#tab-review .rv-table td.ng{color:var(--bad);font-weight:700;}
+#tab-review .rv-cap{font-size:.74rem;color:var(--sub);margin-top:6px;line-height:1.6;}
+#tab-review .rv-src{margin:8px 0;padding-left:1.2em;font-size:.78rem;color:var(--sub);line-height:1.7;}
+#tab-review .rv-src a{color:var(--accent);word-break:break-all;}
+#tab-review .tag.t0,#tab-review .tag.t1{display:inline-block;background:var(--accent-soft);color:var(--accent-deep);font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:6px;margin-left:5px;}
+#tab-review .lc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 9px 9px 0;padding:11px 13px;margin:9px 0;font-size:.82rem;line-height:1.6;}
+#tab-review .lc.confirm{border-left-color:var(--accent);}
+#tab-review .lc.new{border-left-color:var(--gold);}
+</style>
 </head>
 <body data-view="main">
+<nav class="tabHd" role="tablist" aria-label="予想と振り返り">
+  <button type="button" role="tab" id="tabBtn-predict" data-tab="tab-predict" aria-controls="tab-predict" aria-selected="false" tabindex="-1">予想</button>
+  <button type="button" role="tab" id="tabBtn-review" data-tab="tab-review" aria-controls="tab-review" aria-selected="true" tabindex="0" class="active">振り返り</button>
+</nav>
+<section id="tab-predict" class="tab-pane" role="tabpanel" aria-labelledby="tabBtn-predict" tabindex="0">
+
 <div class="wrap">
   <header class="hero">
     <h1 id="raceTitle"></h1>
@@ -4345,6 +4443,115 @@ function doApplyBetPlan(planIdx){
       kbModalOpened(closeDom);
       lastFocus=document.activeElement;
       closeBtn.focus();
+    });
+  });
+})();
+</script>
+</section><!-- /tab-predict -->
+<section id="tab-review" class="tab-pane active" role="tabpanel" aria-labelledby="tabBtn-review" tabindex="0">
+<div class="rv-wrap">
+  <p class="rv-lead">1番人気の☆ジーティーマイカが中団の内で脚をため、直線で抜け出して勝った。前川恭子調教師は女性で初めてJRAのG1を制し、松山騎手はJRA通算1500勝に到達した。2着は▲シルバーウィル、3着は◎プルヴィナル。印馬が1〜3着を占めた。</p>
+
+  <h2>レース結果</h2>
+  <div class="rv-tbl-scroll">
+  <table class="rv-tbl">
+    <thead><tr><th>着</th><th>枠</th><th>馬番</th><th>馬名</th><th>性齢</th><th>厩舎</th><th>騎手</th><th>馬体重</th><th>人気</th><th>単オッズ</th><th>上3F</th><th>印</th></tr></thead>
+    <tbody>
+      <tr class="win"><td>1</td><td>1</td><td>1</td><td class="nm">ジーティーマイカ</td><td>牝2</td><td>栗東・前川</td><td>松山弘平</td><td>460(+6)</td><td>1</td><td>2.7</td><td>33.4</td><td>☆</td></tr>
+      <tr><td>2</td><td>3</td><td>5</td><td class="nm">シルバーウィル</td><td>牝2</td><td>栗東・松永幹</td><td>浜中俊</td><td>464(+4)</td><td>6</td><td>17.0</td><td>33.1</td><td>▲</td></tr>
+      <tr><td>3</td><td>5</td><td>9</td><td class="nm">プルヴィナル</td><td>牝2</td><td>美浦・栗田</td><td>ルメール</td><td>464(-6)</td><td>2</td><td>3.2</td><td>33.9</td><td>◎</td></tr>
+      <tr><td>4</td><td>4</td><td>7</td><td class="nm">ルークウォーム</td><td>牝2</td><td>美浦・手塚久</td><td>津村明秀</td><td>450(+6)</td><td>3</td><td>7.9</td><td>34.3</td><td>△</td></tr>
+      <tr><td>5</td><td>1</td><td>2</td><td class="nm">ラプチュラス</td><td>牝2</td><td>栗東・西園翔</td><td>国分恭介</td><td>472(-4)</td><td>15</td><td>149.0</td><td>33.5</td><td></td></tr>
+      <tr><td>6</td><td>4</td><td>8</td><td class="nm">イモージェン</td><td>牝2</td><td>栗東・池添</td><td>北村友一</td><td>438(-4)</td><td>12</td><td>69.7</td><td>33.3</td><td></td></tr>
+      <tr><td>7</td><td>3</td><td>6</td><td class="nm">レイクイーン</td><td>牝2</td><td>栗東・中村</td><td>藤懸貴志</td><td>424(+4)</td><td>10</td><td>57.1</td><td>34.0</td><td></td></tr>
+      <tr><td>8</td><td>5</td><td>10</td><td class="nm">タプティ</td><td>牝2</td><td>栗東・岡田</td><td>池添謙一</td><td>450(-2)</td><td>18</td><td>284.4</td><td>33.5</td><td></td></tr>
+      <tr><td>9</td><td>2</td><td>4</td><td class="nm">タンタフェリチア</td><td>牝2</td><td>美浦・手塚徳</td><td>吉村誠之助</td><td>436(-8)</td><td>14</td><td>113.7</td><td>34.3</td><td></td></tr>
+      <tr><td>10</td><td>6</td><td>12</td><td class="nm">リサナウト</td><td>牝2</td><td>美浦・黒岩</td><td>坂井瑠星</td><td>438(+2)</td><td>5</td><td>10.8</td><td>33.8</td><td></td></tr>
+      <tr><td>11</td><td>7</td><td>13</td><td class="nm">フェリチタ</td><td>牝2</td><td>栗東・鈴木孝</td><td>キング</td><td>444(-2)</td><td>8</td><td>26.4</td><td>34.5</td><td>△</td></tr>
+      <tr><td>13</td><td>2</td><td>3</td><td class="nm">ローズサルーテ</td><td>牝2</td><td>美浦・松永康</td><td>小林美駒</td><td>456(-4)</td><td>7</td><td>21.6</td><td>33.6</td><td>☆</td></tr>
+      <tr><td>14</td><td>8</td><td>17</td><td class="nm">シティオブドリーム</td><td>牝2</td><td>栗東・昆</td><td>横山典弘</td><td>500(-2)</td><td>4</td><td>9.3</td><td>34.7</td><td>◯</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="rv-note">勝ちタイム1:33.3(良)。天候は結果ページに記載が無く取得未完。ペースはS(スロー)で、前半800mは47.4。ラップは12.4-10.9-11.8-12.3-12.1-11.5-10.9-11.4。父の欄は取得未完のため省いた。表は11着までと印馬の着順を載せた。</p>
+
+  <h2>払戻</h2>
+  <div class="rv-pay">
+    <span class="chip">単勝 ① <b>270円</b></span>
+    <span class="chip">複勝 ①140 / ⑤330 / ⑨130</span>
+    <span class="chip">枠連1-3 1,690円</span>
+    <span class="chip">馬連 ①-⑤ 2,170円</span>
+    <span class="chip">ワイド ①-⑤1,020 / ①-⑨260 / ⑤-⑨900</span>
+    <span class="chip">馬単 ①→⑤ 3,230円</span>
+    <span class="chip">3連複 ①-⑤-⑨ <b>2,480円</b></span>
+    <span class="chip">3連単 ①→⑤→⑨ <b>12,890円</b></span>
+  </div>
+
+  <h2>予想 vs 結果</h2>
+  <table class="rv-diff">
+    <tbody>
+      <tr><th>馬場</th><td><b>予想:</b> 当日の阪神芝は良と確認して評価に反映した。<br><b>結果:</b> 良のまま。上がり33秒台の瞬発力勝負になった。</td></tr>
+      <tr><th>展開</th><td><b>予想:</b> 逃げ争いはシルバーウィルとルークウォームが並ぶ読み。<br><b>結果:</b> ルークウォームが逃げてスローに落とした。シルバーウィルは前に行かず、後方14番手から最速の上がりで2着に来た。</td></tr>
+      <tr><th>印判定</th><td><b>予想:</b> ◎プルヴィナル、○シティオブドリーム、▲シルバーウィル。☆にジーティーマイカ。<br><b>結果:</b> ☆・▲・◎で1〜3着。○は14着。◎の複勝、◎からのワイド2本、☆の複勝が当たった。投資1,500円で回収1,430円、回収率95%。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>印付き馬の振り返り</h2>
+  <div class="rv-grid">
+    <div class="rv-view"><p class="src">☆ジーティーマイカ 1着</p><p>1枠から中団の7番手につけ、内で脚をためた。松山騎手は「リズム良くいいところにおさまって脚もたまっていました」と話した。予想は追込と見て、内枠を不利として減点していた。</p></div>
+    <div class="rv-view"><p class="src">◎プルヴィナル 3着</p><p>5番手の好位から運んだが、直線で伸び切れなかった。ルメール騎手は「ちょっと一生懸命過ぎましたね」と前半の行きたがりを挙げた。それでもG1で通用する力はあると話した。</p></div>
+    <div class="rv-view"><p class="src">▲シルバーウィル 2着</p><p>逃げ候補と見ていたが、後方から運んだ。上がり33.1はメンバー最速。位置取りの読みは外れたが、地力の評価は合っていた。</p></div>
+    <div class="rv-view"><p class="src">◯シティオブドリーム 14着</p><p>5番手の好位にいたが、直線で後退した。上がりは34.7で、瞬発力勝負に対応できなかった。</p></div>
+  </div>
+
+  <h2>3ソース回顧</h2>
+  <div class="rv-grid">
+    <div class="rv-view"><p class="src">netkeiba 結果・払戻<span class="tag">事後</span></p><p>1着ジーティーマイカ(1人気)、2着シルバーウィル(6人気)、3着プルヴィナル(2人気)。3連単は12,890円。</p><p><a href="https://race.netkeiba.com/race/result.html?race_id=202609050411">race.netkeiba.com/race/result.html</a></p></div>
+    <div class="rv-view"><p class="src">netkeiba 勝ち馬の記事<span class="tag">事後</span></p><p>松山騎手は「凄く良い調教ができていたので、自信を持って臨むことができた」と話した。</p><p><a href="https://news.netkeiba.com/?pid=news_view&amp;no=351995">news.netkeiba.com 351995</a></p></div>
+    <div class="rv-view"><p class="src">netkeiba ◎の記事<span class="tag">事後</span></p><p>プルヴィナルのルメール騎手は「十分にG1レベルにあると思います」と話した。</p><p><a href="https://news.netkeiba.com/?pid=news_view&amp;no=352017">news.netkeiba.com 352017</a></p></div>
+    <div class="rv-view"><p class="src">netkeiba ☆ローズサルーテの記事<span class="tag">事後</span></p><p>小林美駒騎手はG1初騎乗で13着。この馬には重い馬場の方が合うとの趣旨を話した。</p><p><a href="https://news.netkeiba.com/?pid=news_view&amp;no=352008">news.netkeiba.com 352008</a></p></div>
+    <div class="rv-view"><p class="src">Winsight 追い切り診断<span class="tag">事前</span></p><p>最高評価の候補にプルヴィナルとジーティーマイカを挙げていた。予想では追い切りを取得できず中立で採点した。</p><p><a href="https://winsight.jp/column/column_page?id=37335">winsight.jp</a></p></div>
+  </div>
+
+  <h2>今回の学び</h2>
+  <table class="rv-learn">
+    <tbody>
+      <tr><th>キャリア2戦の脚質を決めつけない</th><td>勝ち馬は2戦だけの戦績から追込と判定され、内枠を減点された。実際は中団で運んだ。戦績が3走未満の馬は、脚質による枠の減点を弱める。</td></tr>
+      <tr><th>追い切りを中立のまま残さない</th><td>印馬は全頭、追い切りを取得できず中立で採点した。事前の診断では勝ち馬と◎が最高評価の候補だった。取得経路が塞がった週でも、追い切り記事は別経路で取りにいく。</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<script>
+/* タブ切替（予想 / 振り返り） */
+(function(){
+  var btns=Array.prototype.slice.call(document.querySelectorAll('.tabHd button[data-tab]'));
+  var panes=Array.prototype.slice.call(document.querySelectorAll('.tab-pane'));
+  if(!btns.length) return;
+  function select(b,moveFocus){
+    var id=b.getAttribute('data-tab');
+    btns.forEach(function(x){
+      var on=(x===b);
+      x.classList.toggle("active",on);
+      x.setAttribute('aria-selected',on?'true':'false');
+      x.tabIndex=on?0:-1;
+    });
+    panes.forEach(function(p){p.classList.toggle("active",p.id===id);});
+    if(moveFocus) b.focus();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  btns.forEach(function(b,i){
+    b.addEventListener('click',function(){select(b,false);});
+    b.addEventListener('keydown',function(e){
+      var nx=null;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown') nx=btns[(i+1)%btns.length];
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp') nx=btns[(i-1+btns.length)%btns.length];
+      else if(e.key==='Home') nx=btns[0];
+      else if(e.key==='End') nx=btns[btns.length-1];
+      if(!nx) return;
+      e.preventDefault();
+      select(nx,true);
     });
   });
 })();
